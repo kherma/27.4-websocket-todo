@@ -5,7 +5,7 @@ import TaskList from './components/TaskList';
 
 const App = () => {
   const [socket, setSocket] = useState(null);
-  const [tasks] = useState([]);
+  const [tasks, setTasks] = useState([]);
 
   useEffect(() => {
     const newSocket = io('ws://localhost:8000', { transports: ['websocket'] });
@@ -16,6 +16,11 @@ const App = () => {
     };
   }, []);
 
+  const removeTask = (id) => {
+    setTasks((prevTasks) => prevTasks.filter((task) => task.id !== id));
+    socket?.emit('removeTask', id);
+  };
+
   return (
     <div className='App'>
       <header>
@@ -24,7 +29,7 @@ const App = () => {
 
       <section className='tasks-section' id='tasks-section'>
         <h2>Tasks</h2>
-        <TaskList tasks={tasks} />
+        <TaskList tasks={tasks} removeTask={removeTask} />
         <AddTaskForm />
       </section>
     </div>
