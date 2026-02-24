@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import io from 'socket.io-client';
+import { v4 as uuidv4 } from 'uuid';
 import AddTaskForm from './components/AddTaskForm';
 import TaskList from './components/TaskList';
 
@@ -22,8 +23,15 @@ const App = () => {
     socket?.emit('removeTask', id);
   };
 
+  const addTask = (task) => {
+    setTasks((prevTasks) => [...prevTasks, task]);
+    socket?.emit('addTask', task);
+    setTaskName('');
+  };
+
   const submitForm = (event) => {
     event.preventDefault();
+    addTask({ id: uuidv4(), name: taskName });
   };
 
   return (
