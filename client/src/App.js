@@ -9,25 +9,46 @@ const App = () => {
   const [tasks, setTasks] = useState([]);
   const [taskName, setTaskName] = useState('');
 
+  const removeTask = (id, shouldEmit = true) => {
+    setTasks((prevTasks) => prevTasks.filter((task) => task.id !== id));
+
+    if (shouldEmit) {
+      socket?.emit('removeTask', id);
+    }
+  };
+
+  const addTask = (task, emit = true) => {
+    setTasks((prevTasks) => [...prevTasks, task]);
+
+    if (emit) {
+      socket?.emit('addTask', task);
+      setTaskName('');
+    }
+  };
+
   useEffect(() => {
     const newSocket = io('ws://localhost:8000', { transports: ['websocket'] });
     setSocket(newSocket);
 
+    newSocket.on('addTask', (task) => {
+      addTask(task, false);
+    });
+
+    newSocket.on('removeTask', (taskId) => {
+      removeTask(taskId, false);
+    });
+
+    newSocket.on('updateData', (tasks) => {
+      setTasks(tasks);
+    });
+
     return () => {
+      newSocket.off('addTask');
+      newSocket.off('removeTask');
+      newSocket.off('updateData');
       newSocket.disconnect();
     };
   }, []);
-
-  const removeTask = (id) => {
-    setTasks((prevTasks) => prevTasks.filter((task) => task.id !== id));
-    socket?.emit('removeTask', id);
-  };
-
-  const addTask = (task) => {
-    setTasks((prevTasks) => [...prevTasks, task]);
-    socket?.emit('addTask', task);
-    setTaskName('');
-  };
 
   const submitForm = (event) => {
     event.preventDefault();
