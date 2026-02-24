@@ -1,12 +1,11 @@
-const TaskList = () => {
+const TaskList = ({ tasks }) => {
   return (
-    <ul className="tasks-section__list" id="tasks-list">
-      <li className="task">
-        Shopping <button className="btn btn--red">Remove</button>
-      </li>
-      <li className="task">
-        Go out with a dog <button className="btn btn--red">Remove</button>
-      </li>
+    <ul className='tasks-section__list' id='tasks-list'>
+      {tasks.map((task) => (
+        <li className='task' key={task.id}>
+          {task.name} <button className='btn btn--red'>Remove</button>
+        </li>
+      ))}
     </ul>
   );
 };

@@ -5,6 +5,7 @@ import TaskList from './components/TaskList';
 
 const App = () => {
   const [socket, setSocket] = useState(null);
+  const [tasks] = useState([]);
 
   useEffect(() => {
     const newSocket = io('ws://localhost:8000', { transports: ['websocket'] });
@@ -23,7 +24,7 @@ const App = () => {
 
       <section className='tasks-section' id='tasks-section'>
         <h2>Tasks</h2>
-        <TaskList />
+        <TaskList tasks={tasks} />
         <AddTaskForm />
       </section>
     </div>
